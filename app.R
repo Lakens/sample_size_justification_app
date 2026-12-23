@@ -4,6 +4,24 @@ library(shinyjs)
 library(rmarkdown)
 library(knitr)
 
+# The report needs pandoc 2.8 or higher. On a server it may only be available as a part of
+# Quarto or RStudio, so look there when R does not find it.
+if (!rmarkdown::pandoc_available("2.8")) {
+  pandoc_folders <- dirname(Sys.glob(c(
+    "/home/*/opt/quarto*/bin/tools/pandoc", "/home/*/opt/quarto*/bin/tools/*/pandoc",
+    "/opt/quarto*/bin/tools/pandoc", "/opt/quarto*/bin/tools/*/pandoc",
+    "/usr/lib/rstudio*/bin/pandoc/pandoc", "/usr/lib/rstudio*/bin/quarto/bin/tools/pandoc",
+    "/usr/lib/rstudio*/bin/quarto/bin/tools/*/pandoc"
+  )))
+  for (folder in pandoc_folders) {
+    if (rmarkdown::find_pandoc(dir = folder, cache = FALSE)$version >= "2.8") {
+      Sys.setenv(RSTUDIO_PANDOC = folder)
+      rmarkdown::find_pandoc(dir = folder, cache = FALSE)
+      break
+    }
+  }
+}
+
 ui <- dashboardPage(
   skin = "blue",
   dashboardHeader(
